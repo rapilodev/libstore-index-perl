@@ -1,48 +1,74 @@
 # NAME
 
-Store::Indexed - A fast, key-indexed data store with dual XS and Pure-Perl backends.
+Store::Indexed
+
+# VERSION
+
+version 0.2
 
 # SYNOPSIS
 
     use Store::Indexed;
 
-    # Auto-detects best backend (XS preferred)
-    my $store = Store::Indexed->new(qw(key1 key2 key3));
+    # Auto-detects backend (XS preferred)
+    my $user_store = Store::Indexed->new(qw(username email));
+    $user_store->set_username(0, "alice");
 
-    # Accessors are generated dynamically based on keys
-    $store->set_key1(0, "value_for_id_0");
-    my $val = $store->get_key1(0);
+    # Multiple schemas operate independently
+    my $inventory = Store::Indexed->new(qw(sku price));
+    $inventory->set_sku(42, "SKU-9988");
 
 # DESCRIPTION
 
-**Store::Indexed** provides an interface for storing and retrieving data points 
-indexed by an integer ID and a column name. It uses a flat array structure under 
-the hood to achieve high performance. It supports both a highly optimized 
-C-based implementation (XS) and a portable Pure-Perl implementation (PP).
+**Store::Indexed** manages data via integer IDs and column names. It utilizes an 
+optimized flat-array structure to ensure high performance.
+
+The module provides both a C-based XS backend and a Pure-Perl (PP) fallback. 
+Every store instance is dynamically isolated into a unique namespace, allowing 
+multiple stores with different schemas to coexist safely in the same process 
+without method name collisions.
+
+# NAME
+
+Store::Indexed - Fast, isolated key-indexed data storage.
 
 # METHODS
 
 ## new(@keys)
 
-Creates a new `Store::Indexed` instance. The list of `@keys` defines the fixed 
-columns of the data store. This will dynamically generate `get_$key`, 
-`set_$key`, `exists_$key`, and `delete_$key` methods for each key provided.
+Initializes a new store instance with the specified columns.
 
-## Dynamic Accessors
+Dynamic accessors (`get_`, `set_`) are generated automatically for each 
+provided key. These methods are installed into a unique, per-instance 
+package generated at runtime, ensuring that the method `get_username` for 
+one store does not conflict with a method of the same name in another.
 
-For every key defined in `new()`, the following methods are injected:
+Returns the instance object.
 
-- `get_$key($id)`: Returns the value at row `$id` and column `$key`.
-- `set_$key($id, $value)`: Sets the value at row `$id` and column `$key`.
-- `exists_$key($id)`: Returns true if a value exists at that location.
-- `delete_$key($id)`: Removes the value at that location.
+## Generated Accessors
 
-# ENVIRONMENT
+For every key provided to `new()`, the following methods are created:
 
-- `STORE_BACKEND`: Set to `XS` or `PP` to globally define the preferred 
-backend for the current process.
+- `get_$key($id)`: Retrieves the value at the specified row (ID).
+- `set_$key($id, $value)`: Assigns a value to the specified row (ID).
+
+# CONFIGURATION
+
+- **STORE\_BACKEND**: Environment variable. Set to `XS` or `PP` to 
+override the automatic backend detection.
+- **use Store::Indexed ':XS'**: Force XS backend usage via import tags.
 
 # LICENSE
 
-This library is free software; you can redistribute it and/or modify it 
-under the same terms as Perl itself.
+Same terms as Perl itself.
+
+# AUTHOR
+
+mc@radiopiloten.de
+
+# COPYRIGHT AND LICENSE
+
+This software is copyright (c) 2026 by Milan Chrobok.
+
+This is free software; you can redistribute it and/or modify it under
+the same terms as the Perl 5 programming language system itself.
