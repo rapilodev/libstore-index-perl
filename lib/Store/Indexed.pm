@@ -11,17 +11,17 @@ sub import {
 }
 
 sub new {
-    my ($class, @keys) = @_;
+    my ($class, %args) = @_;
 
-    my ($i) = grep $keys[$_] eq 'backend', 0 .. $#keys;
-    my ($key, $backend) = defined $i ? splice(@keys, $i, 2) : ();
+    my ($backend) = $args{backend};
     my $type = $backend || $BACKEND || $ENV{STORE_BACKEND} || 'AUTO';
     $type = eval {require Store::Indexed::XS; 1} ? 'XS' : 'PP'
       if $type eq 'AUTO';
     my $target = ($type eq 'XS') ? 'Store::Indexed::XS' : 'Store::Indexed::PP';
     eval {(my $f = "$target.pm") =~ s|::|/|g; require $f};
     die "Load failed: $@" if $@;
-    return $target->new(@keys);
+    my ($fields) = $args{fields} // @{%args};
+    return $target->new(@$fields);
 }
 
 1;
