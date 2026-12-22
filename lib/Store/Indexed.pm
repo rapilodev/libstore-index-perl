@@ -1,27 +1,44 @@
 package Store::Indexed;
+# ABSTRACT: Fast, isolated key-indexed data storage
 use strict;
 use warnings;
 
 our $VERSION = '0.2';
 our $BACKEND;
 
+use Carp qw(croak);
+
 sub import {
     my ($class, @tags) = @_;
-    ($BACKEND) = map {uc($1)} grep {/^:(XS|PP)$/i} @tags;
+    for my $tag (@tags) {
+        croak "Unbekannter Import-Tag '$tag'" unless $tag =~ /\A:(XS|PP)\z/i;
+        $BACKEND = uc $1;          # 'use' ohne Tag aendert nichts
+    }
 }
 
+# new(@spalten)  oder  new(fields => \@spalten, backend => 'XS'|'PP'|'AUTO')
 sub new {
-    my ($class, %args) = @_;
+    my ($class, @args) = @_;
 
-    my ($backend) = $args{backend};
-    my $type = $backend || $BACKEND || $ENV{STORE_BACKEND} || 'AUTO';
-    $type = eval {require Store::Indexed::XS; 1} ? 'XS' : 'PP'
+    my ($backend, @fields);
+    my %args = @args % 2 ? () : @args;
+    if (ref $args{fields} eq 'ARRAY') {
+        $backend = $args{backend};
+        @fields  = @{ $args{fields} };
+    } else {
+        croak "new(backend => ...) braucht auch fields => \@spalten"
+            if @args == 2 && ($args[0] // '') eq 'backend'
+            && ($args[1] // '') =~ /\A(?:XS|PP|AUTO)\z/i;
+        @fields = @args;
+    }
+
+    my $type = uc($backend || $BACKEND || $ENV{STORE_BACKEND} || 'AUTO');
+    croak "Unbekanntes Backend '$type'" unless $type =~ /\A(?:XS|PP|AUTO)\z/;
+    $type = eval { require Store::Indexed::XS; 1 } ? 'XS' : 'PP'
       if $type eq 'AUTO';
-    my $target = ($type eq 'XS') ? 'Store::Indexed::XS' : 'Store::Indexed::PP';
-    eval {(my $f = "$target.pm") =~ s|::|/|g; require $f};
-    die "Load failed: $@" if $@;
-    my ($fields) = $args{fields} // @{%args};
-    return $target->new(@$fields);
+
+    require "Store/Indexed/$type.pm";
+    return "Store::Indexed::$type"->new(@fields);
 }
 
 1;
@@ -60,9 +77,9 @@ without method name collisions.
 
 Initializes a new store instance with the specified columns.
 
-Dynamic accessors (C<get_>, C<set_>) are generated automatically for each 
-provided key. These methods are installed into a unique, per-instance 
-package generated at runtime, ensuring that the method C<get_username> for 
+Dynamic accessors (C<get_>, C<set_>, C<exists_>, C<delete_>) are generated automatically for each 
+provided key. These methods are installed into a package per set of columns,
+ generated at runtime, ensuring that the method C<get_username> for 
 one store does not conflict with a method of the same name in another.
 
 Returns the instance object.
@@ -76,6 +93,11 @@ For every key provided to C<new()>, the following methods are created:
 =item * C<get_$key($id)>: Retrieves the value at the specified row (ID).
 
 =item * C<set_$key($id, $value)>: Assigns a value to the specified row (ID).
+Storing C<undef> empties the cell.
+
+=item * C<exists_$key($id)>: True if the cell holds a defined value.
+
+=item * C<delete_$key($id)>: Empties the cell.
 
 =back
 
@@ -90,8 +112,18 @@ override the automatic backend detection.
 
 =back
 
-=head1 LICENSE
+=head1 AUTHOR
 
-Same terms as Perl itself.
+Milan Chrobok <mc@radiopiloten.de>
+
+=head1 COPYRIGHT AND LICENSE
+
+This software is copyright (c) 2026 by Milan Chrobok.
+
+This is free software; you can redistribute it and/or modify it under
+the terms of either the Artistic License 1.0, or the GNU General Public
+License as published by the Free Software Foundation, either version 3
+of the License, or (at your option) any later version. See the files
+LICENSE and COPYING.
 
 =cut

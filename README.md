@@ -1,10 +1,6 @@
 # NAME
 
-Store::Indexed
-
-# VERSION
-
-version 0.2
+Store::Indexed - Fast, isolated key-indexed data storage.
 
 # SYNOPSIS
 
@@ -28,19 +24,15 @@ Every store instance is dynamically isolated into a unique namespace, allowing
 multiple stores with different schemas to coexist safely in the same process 
 without method name collisions.
 
-# NAME
-
-Store::Indexed - Fast, isolated key-indexed data storage.
-
 # METHODS
 
 ## new(@keys)
 
 Initializes a new store instance with the specified columns.
 
-Dynamic accessors (`get_`, `set_`) are generated automatically for each 
-provided key. These methods are installed into a unique, per-instance 
-package generated at runtime, ensuring that the method `get_username` for 
+Dynamic accessors (`get_`, `set_`, `exists_`, `delete_`) are generated automatically for each 
+provided key. These methods are installed into a package per set of columns,
+ generated at runtime, ensuring that the method `get_username` for 
 one store does not conflict with a method of the same name in another.
 
 Returns the instance object.
@@ -51,6 +43,9 @@ For every key provided to `new()`, the following methods are created:
 
 - `get_$key($id)`: Retrieves the value at the specified row (ID).
 - `set_$key($id, $value)`: Assigns a value to the specified row (ID).
+Storing `undef` empties the cell.
+- `exists_$key($id)`: True if the cell holds a defined value.
+- `delete_$key($id)`: Empties the cell.
 
 # CONFIGURATION
 
@@ -58,17 +53,16 @@ For every key provided to `new()`, the following methods are created:
 override the automatic backend detection.
 - **use Store::Indexed ':XS'**: Force XS backend usage via import tags.
 
-# LICENSE
-
-Same terms as Perl itself.
-
 # AUTHOR
 
-mc@radiopiloten.de
+Milan Chrobok <mc@radiopiloten.de>
 
 # COPYRIGHT AND LICENSE
 
 This software is copyright (c) 2026 by Milan Chrobok.
 
 This is free software; you can redistribute it and/or modify it under
-the same terms as the Perl 5 programming language system itself.
+the terms of either the Artistic License 1.0, or the GNU General Public
+License as published by the Free Software Foundation, either version 3
+of the License, or (at your option) any later version. See the files
+LICENSE and COPYING.

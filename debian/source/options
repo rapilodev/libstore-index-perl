@@ -1,0 +1,5 @@
+tar-ignore
+tar-ignore = .git
+tar-ignore = .build
+tar-ignore = Store-Indexed-*
+tar-ignore = CLAUDE.md

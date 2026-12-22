@@ -1,1 +1,17 @@
+blib/
+pm_to_blib
+MYMETA.*
+Makefile
 Makefile.old
+*.o
+XS.c
+XS.xsc
+*.bs
+.build/
+Store-Indexed-*
+debian/.debhelper/
+debian/libstore-indexed-perl/
+debian/files
+debian/debhelper-build-stamp
+debian/*.substvars
+debian/*.debhelper.log

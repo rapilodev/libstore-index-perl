@@ -1,5 +1,18 @@
+libstore-indexed-perl (0.2.noble) noble; urgency=medium
+
+  * XS: fix crashes on invalid ids, columns and objects.
+  * XS: binary and UTF-8 safe values, reuse of freed memory.
+  * XS: add exists_*, delete_*, compact and memory_bytes.
+  * XS: keep dualvars.
+  * PP: reject negative ids, never read the wrong cell.
+  * Accessors die when called without an id.
+  * Rework packaging: dependencies, copyright, man pages from POD.
+  * License: Artistic or GPL-3+.
+
+ -- Milan Chrobok <mc@radiopiloten.de>  Wed, 23 Dec 2026 12:00:00 +0100
+
 libstore-indexed-perl (0.0.1.noble) noble; urgency=low
 
   * Initial release.
 
- -- Milan Chrobok <mc@radiopiloten.de>  Wed, 20 Jun 2026 13:00:00 +0100
+ -- Milan Chrobok <mc@radiopiloten.de>  Sat, 20 Jun 2026 13:00:00 +0100
